@@ -6,12 +6,14 @@ import os
 import json
 
 app = Flask(__name__)
-app.secret_key = 'popy_crunch_secret_key_2026'
+app.secret_key = os.environ.get('SECRET_KEY', 'popy_crunch_secret_key_2026')
 
-# Configure database
-DATABASE = 'instance/popy.db'
+# Configure database using an absolute path so Render / Gunicorn always resolves it reliably
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, 'instance', 'popy.db')
 
 def get_db():
+    os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
     return conn
@@ -35,6 +37,16 @@ def init_db():
             total REAL NOT NULL,
             order_date TEXT NOT NULL,
             items TEXT NOT NULL
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS contact_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL
         )
     ''')
     
@@ -79,8 +91,24 @@ def shop():
 def about():
     return render_template('about.html')
 
-@app.route('/contact')
+@app.route('/contact', methods=['GET', 'POST'])
 def contact():
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        email = request.form.get('email', '').strip()
+        message = request.form.get('message', '').strip()
+
+        if name and email and message:
+            conn = get_db()
+            cursor = conn.cursor()
+            cursor.execute('''
+                INSERT INTO contact_messages (name, email, message, created_at)
+                VALUES (?, ?, ?, ?)
+            ''', (name, email, message, datetime.now().isoformat()))
+            conn.commit()
+            conn.close()
+            return render_template('contact.html', message_sent=True, sender_name=name)
+
     return render_template('contact.html')
 
 @app.route('/cart')
@@ -111,8 +139,14 @@ def cart():
 
 @app.route('/add-to-cart', methods=['POST'])
 def add_to_cart():
-    product_id = str(request.json.get('product_id'))
-    quantity = int(request.json.get('quantity', 1))
+    payload = request.get_json(silent=True) or {}
+    product_id = str(payload.get('product_id', ''))
+    try:
+        quantity = int(payload.get('quantity', 1))
+    except (TypeError, ValueError):
+        quantity = 1
+    if quantity < 1:
+        quantity = 1
     
     product = next((p for p in PRODUCTS if str(p['id']) == product_id), None)
     if not product:
@@ -140,9 +174,13 @@ def add_to_cart():
 
 @app.route('/update-cart', methods=['POST'])
 def update_cart():
-    product_id = str(request.json.get('product_id'))
-    quantity = int(request.json.get('quantity', 0))
-    action = request.json.get('action', 'update')
+    payload = request.get_json(silent=True) or {}
+    product_id = str(payload.get('product_id', ''))
+    try:
+        quantity = int(payload.get('quantity', 0))
+    except (TypeError, ValueError):
+        quantity = 0
+    action = payload.get('action', 'update')
     
     cart = session.get('cart', {})
     
@@ -173,11 +211,15 @@ def update_cart():
             })
     
     cart_count = sum(item['quantity'] for item in cart.values())
+    promo_discount = (cart_count // 2) * 1
+    final_total = subtotal - promo_discount
     
     return jsonify({
         'success': True,
         'cart_count': cart_count,
         'subtotal': subtotal,
+        'promo_discount': promo_discount,
+        'final_total': final_total,
         'items': cart_items
     })
 
@@ -293,4 +335,6 @@ with app.app_context():
     init_db()
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(debug=debug, host='0.0.0.0', port=port)
