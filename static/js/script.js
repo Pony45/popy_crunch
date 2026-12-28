@@ -184,12 +184,47 @@ function updateCartBadge(count) {
 function updateCartPage(data) {
     const subtotalEl = document.getElementById('cart-subtotal');
     const totalEl = document.getElementById('cart-total');
-    
+    const promoRowEl = document.getElementById('promo-discount-row');
+    const promoAmountEl = document.getElementById('promo-discount-amount');
+    const promoSavingsEl = document.getElementById('promo-savings-text');
+
+    // Update individual item totals
+    if (Array.isArray(data.items)) {
+        data.items.forEach(item => {
+            const itemRow = document.querySelector(`.cart-item[data-product-id="${item.id}"]`);
+            if (itemRow) {
+                const itemTotalEl = itemRow.querySelector('.cart-item-total');
+                if (itemTotalEl) {
+                    itemTotalEl.textContent = 'RM ' + item.total.toFixed(2);
+                }
+            }
+        });
+    }
+
+    const promoDiscount = typeof data.promo_discount === 'number' ? data.promo_discount : 0;
+    const finalTotal = typeof data.final_total === 'number' ? data.final_total : (data.subtotal - promoDiscount);
+
     if (subtotalEl) {
         subtotalEl.textContent = 'RM ' + data.subtotal.toFixed(2);
     }
+    if (promoRowEl && promoAmountEl) {
+        if (promoDiscount > 0) {
+            promoRowEl.style.display = 'flex';
+            promoAmountEl.textContent = '- RM ' + promoDiscount.toFixed(2);
+        } else {
+            promoRowEl.style.display = 'none';
+        }
+    }
+    if (promoSavingsEl) {
+        if (promoDiscount > 0) {
+            promoSavingsEl.style.display = 'block';
+            promoSavingsEl.textContent = `🎉 You saved RM ${promoDiscount.toFixed(2)} with our promo!`;
+        } else {
+            promoSavingsEl.style.display = 'none';
+        }
+    }
     if (totalEl) {
-        totalEl.textContent = 'RM ' + data.subtotal.toFixed(2);
+        totalEl.textContent = 'RM ' + finalTotal.toFixed(2);
     }
     
     // Check if cart is empty

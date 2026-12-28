@@ -45,12 +45,10 @@
                 <!-- Promo Section -->
                 {% set total_qty = cart_items|sum(attribute='quantity') %}
                 {% set promo_discount = (total_qty // 2) * 1 %}
-                {% if promo_discount > 0 %}
-                <div class="summary-row promo-discount">
+                <div class="summary-row promo-discount" id="promo-discount-row" {% if promo_discount <= 0 %}style="display: none;"{% endif %}>
                     <span>🔥 Promo Buy 2 = RM24 (Save RM1)</span>
-                    <span>- RM {{ "%.2f"|format(promo_discount) }}</span>
+                    <span id="promo-discount-amount">- RM {{ "%.2f"|format(promo_discount) }}</span>
                 </div>
-                {% endif %}
                 
                 <div class="summary-row">
                     <span>Delivery</span>
@@ -63,9 +61,7 @@
                     <span id="cart-total">RM {{ "%.2f"|format(final_total) }}</span>
                 </div>
                 
-                {% if promo_discount > 0 %}
-                <p class="promo-savings">🎉 You saved RM {{ "%.2f"|format(promo_discount) }} with our promo!</p>
-                {% endif %}
+                <p class="promo-savings" id="promo-savings-text" {% if promo_discount <= 0 %}style="display: none;"{% endif %}>🎉 You saved RM {{ "%.2f"|format(promo_discount) }} with our promo!</p>
                 
                 <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block">PROCEED TO CHECKOUT</a>
             </div>

@@ -10,7 +10,10 @@
         
         <div class="contact-container">
             <div class="contact-form-wrapper">
-                <form method="POST" class="contact-form">
+                {% if message_sent %}
+                <p class="promo-savings">✅ Thank you, {{ sender_name }}! Your message has been sent. We'll get back to you soon.</p>
+                {% endif %}
+                <form method="POST" action="{{ url_for('contact') }}" class="contact-form">
                     <div class="form-group">
                         <label for="contact_name">Name</label>
                         <input type="text" id="contact_name" name="name" required>

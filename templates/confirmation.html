@@ -27,7 +27,7 @@
             
             <div class="confirmation-items">
                 <h3>Ordered Products</h3>
-                {% for item in order.items %}
+                {% for item in order['items'] %}
                 <div class="confirmation-item">
                     <span>{{ item.name }} × {{ item.quantity }}</span>
                     <span>RM {{ "%.2f"|format(item.total) }}</span>
@@ -40,6 +40,11 @@
                     <span>- RM {{ "%.2f"|format(order.promo_discount) }}</span>
                 </div>
                 {% endif %}
+
+                <div class="confirmation-item">
+                    <span>Delivery Fee</span>
+                    <span>{{ 'RM %.2f'|format(order.delivery_fee) if order.delivery_fee and order.delivery_fee > 0 else 'Free' }}</span>
+                </div>
                 
                 <div class="confirmation-total">
                     <span><strong>Total Amount</strong></span>
