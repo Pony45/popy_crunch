@@ -1,115 +1,201 @@
 {% extends "base.html" %}
 
-{% block title %}Checkout - Popy Crunch{% endblock %}
+{% block title %}Checkout | Popy Crunch{% endblock %}
 
 {% block content %}
 <section class="checkout-page">
     <div class="container">
-        <h1>Checkout</h1>
-        
-        <div class="checkout-container">
-            <form method="POST" action="{{ url_for('checkout') }}" class="checkout-form">
-                <div class="checkout-section">
+        <header class="page-header page-header-compact">
+            <div class="page-header-copy">
+                <h1>Checkout</h1>
+                <p class="page-subtitle">Enter your contact details and choose delivery or free self pickup.</p>
+            </div>
+            <a href="{{ url_for('cart') }}" class="text-link">Back to cart</a>
+        </header>
+
+        {% if errors %}
+        <div class="alert-banner alert-error" role="alert">
+            Please fix the highlighted fields below before placing your order.
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('checkout') }}" class="checkout-layout" id="checkout-form" novalidate>
+            <div class="checkout-form-column">
+                <section class="checkout-section">
                     <h2>Customer Information</h2>
-                    <div class="form-group">
-                        <label for="full_name">Full Name *</label>
-                        <input type="text" id="full_name" name="full_name" required>
+
+                    <div class="form-group{% if errors.get('full_name') %} has-error{% endif %}">
+                        <label for="full_name">Full Name <span class="req-mark" aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            value="{{ form_data.get('full_name', '') }}"
+                            placeholder="Your full name"
+                            autocomplete="name"
+                            required
+                            {% if errors.get('full_name') %}aria-invalid="true" aria-describedby="err-full_name"{% endif %}
+                        >
+                        {% if errors.get('full_name') %}
+                        <p class="field-error" id="err-full_name" role="alert">{{ errors['full_name'] }}</p>
+                        {% endif %}
                     </div>
-                    <div class="form-group">
-                        <label for="phone">Phone Number *</label>
-                        <input type="tel" id="phone" name="phone" required>
+
+                    <div class="form-row-two">
+                        <div class="form-group{% if errors.get('phone') %} has-error{% endif %}">
+                            <label for="phone">Phone Number <span class="req-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                value="{{ form_data.get('phone', '') }}"
+                                placeholder="012-345 6789"
+                                autocomplete="tel"
+                                required
+                                {% if errors.get('phone') %}aria-invalid="true" aria-describedby="err-phone"{% endif %}
+                            >
+                            {% if errors.get('phone') %}
+                            <p class="field-error" id="err-phone" role="alert">{{ errors['phone'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group{% if errors.get('email') %} has-error{% endif %}">
+                            <label for="email">Email <span class="req-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="{{ form_data.get('email', '') }}"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                                {% if errors.get('email') %}aria-invalid="true" aria-describedby="err-email"{% endif %}
+                            >
+                            <p class="field-hint">Used for your order confirmation receipt.</p>
+                            {% if errors.get('email') %}
+                            <p class="field-error" id="err-email" role="alert">{{ errors['email'] }}</p>
+                            {% endif %}
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="email">Email *</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="address">Delivery Address *</label>
-                        <textarea id="address" name="address" rows="3" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="order_notes">Order Notes (optional)</label>
-                        <textarea id="order_notes" name="order_notes" rows="2"></textarea>
-                    </div>
-                </div>
-                
-                <div class="checkout-section">
-                    <h2>Delivery Options</h2>
-                    <div class="radio-group">
-                        <label class="radio-label">
-                            <input type="radio" name="delivery_method" value="delivery" checked>
-                            <span>Delivery (RM 5.00)</span>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>Fulfilment Method</h2>
+                    <div class="radio-card-group" role="radiogroup" aria-label="Delivery or self pickup">
+                        <label class="radio-card{% if form_data.get('delivery_method', 'delivery') == 'delivery' %} is-selected{% endif %}">
+                            <input
+                                type="radio"
+                                name="delivery_method"
+                                value="delivery"
+                                {% if form_data.get('delivery_method', 'delivery') == 'delivery' %}checked{% endif %}
+                            >
+                            <span class="radio-card-content">
+                                <span class="radio-card-title">Standard Delivery</span>
+                                <span class="radio-card-desc">Delivered straight to your door</span>
+                            </span>
+                            <span class="radio-card-price price-num">RM 5.00</span>
                         </label>
-                        <label class="radio-label">
-                            <input type="radio" name="delivery_method" value="pickup">
-                            <span>Self Pickup (Free)</span>
+
+                        <label class="radio-card{% if form_data.get('delivery_method') == 'pickup' %} is-selected{% endif %}">
+                            <input
+                                type="radio"
+                                name="delivery_method"
+                                value="pickup"
+                                {% if form_data.get('delivery_method') == 'pickup' %}checked{% endif %}
+                            >
+                            <span class="radio-card-content">
+                                <span class="radio-card-title">Self Pickup</span>
+                                <span class="radio-card-desc">Coordinate pickup time via WhatsApp</span>
+                            </span>
+                            <span class="radio-card-price price-num">Free</span>
                         </label>
                     </div>
-                </div>
-                
-                <div class="checkout-section">
+                    {% if errors.get('delivery_method') %}
+                    <p class="field-error" role="alert">{{ errors['delivery_method'] }}</p>
+                    {% endif %}
+
+                    <div class="form-group address-group{% if errors.get('address') %} has-error{% endif %}">
+                        <label for="address">
+                            Delivery Address
+                            <span id="address-required-indicator" class="req-mark" {% if form_data.get('delivery_method') == 'pickup' %}hidden{% endif %}>*</span>
+                            <span id="address-optional-indicator" class="optional-label" {% if form_data.get('delivery_method', 'delivery') != 'pickup' %}hidden{% endif %}>(optional for self pickup)</span>
+                        </label>
+                        <textarea
+                            id="address"
+                            name="address"
+                            rows="3"
+                            placeholder="House or unit number, street, postcode, city"
+                            autocomplete="street-address"
+                            {% if form_data.get('delivery_method', 'delivery') == 'delivery' %}required{% endif %}
+                            {% if errors.get('address') %}aria-invalid="true" aria-describedby="err-address"{% endif %}
+                        >{{ form_data.get('address', '') }}</textarea>
+                        {% if errors.get('address') %}
+                        <p class="field-error" id="err-address" role="alert">{{ errors['address'] }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order_notes">Order Notes <span class="optional-label">(optional)</span></label>
+                        <textarea
+                            id="order_notes"
+                            name="order_notes"
+                            rows="2"
+                            placeholder="Preferred pickup time, gate instructions, or special requests"
+                        >{{ form_data.get('order_notes', '') }}</textarea>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="checkout-summary-column" aria-label="Order summary">
+                <div class="checkout-summary-card" data-subtotal="{{ subtotal }}" data-promo="{{ promo_discount }}">
                     <h2>Order Summary</h2>
-                    {% for item in cart_items %}
-                    <div class="checkout-item">
-                        <span>{{ item.name }} × {{ item.quantity }}</span>
-                        <span>RM {{ "%.2f"|format(item.total) }}</span>
-                    </div>
-                    {% endfor %}
-                    
-                    <!-- Promo Section -->
-                    {% set total_qty = cart_items|sum(attribute='quantity') %}
-                    {% set promo_discount = (total_qty // 2) * 1 %}
-                    
+
+                    <ul class="checkout-items-list">
+                        {% for item in cart_items %}
+                        <li class="checkout-item">
+                            <span class="checkout-item-name">{{ item.short_name }} &times; {{ item.quantity }}</span>
+                            <span class="price-num">RM {{ "%.2f"|format(item.total) }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
                     <div class="checkout-totals">
                         <div class="checkout-row">
                             <span>Subtotal</span>
-                            <span>RM {{ "%.2f"|format(subtotal) }}</span>
+                            <span class="price-num">RM {{ "%.2f"|format(subtotal) }}</span>
                         </div>
-                        
+
                         {% if promo_discount > 0 %}
                         <div class="checkout-row promo-discount">
-                            <span>🔥 Promo Buy 2 = RM24 (Save RM1)</span>
-                            <span>- RM {{ "%.2f"|format(promo_discount) }}</span>
+                            <span>Bundle Promo (Buy 2 = RM24)</span>
+                            <span class="price-num">- RM {{ "%.2f"|format(promo_discount) }}</span>
                         </div>
                         {% endif %}
-                        
+
                         <div class="checkout-row">
                             <span>Delivery Fee</span>
-                            <span id="delivery-fee-display">RM 5.00</span>
+                            <span id="delivery-fee-display" class="price-num">RM {{ "%.2f"|format(delivery_fee) }}</span>
                         </div>
-                        
-                        {% set final_total = subtotal - promo_discount + 5 %}
+
                         <div class="checkout-total">
-                            <span><strong>Total</strong></span>
-                            <span><strong id="total-display">RM {{ "%.2f"|format(final_total) }}</strong></span>
+                            <span>Total</span>
+                            <strong id="total-display" class="price-num">RM {{ "%.2f"|format(final_total) }}</strong>
                         </div>
-                        
+
                         {% if promo_discount > 0 %}
-                        <p class="promo-savings-checkout">🎉 You saved RM {{ "%.2f"|format(promo_discount) }} with our promo!</p>
+                        <p class="promo-savings-checkout">
+                            You save <strong class="price-num">RM {{ "%.2f"|format(promo_discount) }}</strong> with the 2-jar bundle promo.
+                        </p>
                         {% endif %}
                     </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-large" id="place-order-btn">
+                        Place Order
+                    </button>
+                    <p class="checkout-reassurance">Order confirmation is shown immediately and ready for SMTP email delivery.</p>
                 </div>
-                
-                <button type="submit" class="btn btn-primary btn-block btn-large">PLACE ORDER</button>
-            </form>
-        </div>
+            </aside>
+        </form>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    // Update total when delivery method changes
-    document.querySelectorAll('input[name="delivery_method"]').forEach(function(radio) {
-        radio.addEventListener('change', function() {
-            const deliveryFee = this.value === 'delivery' ? 5.00 : 0.00;
-            const subtotal = {{ subtotal }};
-            const promoDiscount = {{ promo_discount if promo_discount is defined else 0 }};
-            const total = subtotal - promoDiscount + deliveryFee;
-            
-            document.getElementById('delivery-fee-display').textContent = 'RM ' + deliveryFee.toFixed(2);
-            document.getElementById('total-display').textContent = 'RM ' + total.toFixed(2);
-        });
-    });
-</script>
 {% endblock %}

@@ -4,99 +4,138 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Popy Crunch{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <a href="{{ url_for('index') }}">
-                    <span class="brand-icon">🥨</span>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="container nav-container">
+                <a href="{{ url_for('index') }}" class="nav-brand">
+                    <span class="brand-mark" aria-hidden="true">PC</span>
                     <span class="brand-text">Popy Crunch</span>
                 </a>
+
+                <div class="nav-actions">
+                    <ul class="nav-menu" id="primary-nav">
+                        <li>
+                            <a href="{{ url_for('index') }}" class="nav-link{% if active_endpoint == 'index' %} is-active{% endif %}"{% if active_endpoint == 'index' %} aria-current="page"{% endif %}>Home</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('shop') }}" class="nav-link{% if active_endpoint == 'shop' %} is-active{% endif %}"{% if active_endpoint == 'shop' %} aria-current="page"{% endif %}>Shop</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('about') }}" class="nav-link{% if active_endpoint == 'about' %} is-active{% endif %}"{% if active_endpoint == 'about' %} aria-current="page"{% endif %}>About</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('contact') }}" class="nav-link{% if active_endpoint == 'contact' %} is-active{% endif %}"{% if active_endpoint == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+                        </li>
+                    </ul>
+
+                    <a href="{{ url_for('cart') }}" class="cart-link{% if active_endpoint == 'cart' %} is-active{% endif %}"{% if active_endpoint == 'cart' %} aria-current="page"{% endif %} aria-label="View shopping cart">
+                        <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="20" r="1.5"/>
+                            <circle cx="18" cy="20" r="1.5"/>
+                            <path d="M2.5 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/>
+                        </svg>
+                        <span class="cart-label">Cart</span>
+                        <span class="cart-badge" id="cart-badge" aria-live="polite">{{ get_cart_count() }}</span>
+                    </a>
+
+                    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">
+                        <svg class="icon icon-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                        <span class="nav-toggle-text">Menu</span>
+                    </button>
+                </div>
             </div>
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <i class="fas fa-bars"></i>
-            </button>
-            <ul class="nav-menu">
-                <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
-                <li><a href="{{ url_for('shop') }}" class="nav-link">Shop</a></li>
-                <li><a href="{{ url_for('cart') }}" class="nav-link cart-link">
-                    <i class="fas fa-shopping-cart"></i>
-                    Cart <span class="cart-badge" id="cart-badge">{{ get_cart_count() }}</span>
-                </a></li>
-                <li><a href="{{ url_for('about') }}" class="nav-link">About Us</a></li>
-                <li><a href="{{ url_for('contact') }}" class="nav-link">Contact</a></li>
-            </ul>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <!-- Notification -->
-    <div id="notification" class="notification"></div>
+    <div id="notification" class="notification" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Main Content -->
-    <main>
+    <main id="main-content">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <div class="footer-container">
+        <div class="container footer-container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <h3>🥨 Popy Crunch</h3>
-                    <p class="tagline">"Crispy • Thin • Addictive"</p>
-                    <p class="footer-desc">Crispy mini popia made for every snacking moment.</p>
+                    <p class="footer-wordmark">Popy Crunch</p>
+                    <p class="footer-tagline">Crispy, thin, addictive mini popia made for every snacking moment.</p>
+                    <p class="footer-meta">Cheese and Salted Egg flavours. RM 12.50 per jar, or 2 jars for RM 24.</p>
                 </div>
+
                 <div class="footer-links">
-                    <h4>Quick Links</h4>
+                    <h2 class="footer-heading">Explore</h2>
                     <ul>
                         <li><a href="{{ url_for('index') }}">Home</a></li>
-                        <li><a href="{{ url_for('shop') }}">Shop</a></li>
-                        <li><a href="{{ url_for('about') }}">About Us</a></li>
-                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('shop') }}">Shop Flavours</a></li>
+                        <li><a href="{{ url_for('cart') }}">Your Cart</a></li>
+                        <li><a href="{{ url_for('about') }}">About Popy Crunch</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
                     </ul>
                 </div>
-                <div class="footer-products">
-                    <h4>Products</h4>
-                    <ul>
-                        <li>Cheese Flavour</li>
-                        <li>Salted Egg Flavour</li>
-                    </ul>
-                </div>
+
                 <div class="footer-social">
-    <h4>Connect With Us</h4>
-    <div class="social-icons">
-        <!-- WhatsApp -->
-        <a href="https://wa.me/60162365868" target="_blank" aria-label="WhatsApp">
-            <i class="fab fa-whatsapp"></i>
-        </a>
-        <!-- Instagram -->
-        <a href="https://www.instagram.com/popy_crunch" target="_blank" aria-label="Instagram">
-            <i class="fab fa-instagram"></i>
-        </a>
-        <!-- Facebook -->
-        <a href="https://www.facebook.com/profile.php?id=61593132564764" target="_blank" aria-label="Facebook">
-            <i class="fab fa-facebook"></i>
-        </a>
-        <!-- Email -->
-        <a href="mailto:popycrunch@gmail.com" aria-label="Email">
-            <i class="fas fa-envelope"></i>
-        </a>
-    </div>
-</div>
+                    <h2 class="footer-heading">Connect</h2>
+                    <ul class="social-list">
+                        <li>
+                            <a href="https://wa.me/60162365868" target="_blank" rel="noopener noreferrer">
+                                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5Z"/>
+                                </svg>
+                                <span>WhatsApp (+60 16-236 5868)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.instagram.com/popy_crunch" target="_blank" rel="noopener noreferrer">
+                                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+                                </svg>
+                                <span>Instagram (@popy_crunch)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.facebook.com/profile.php?id=61593132564764" target="_blank" rel="noopener noreferrer">
+                                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                                </svg>
+                                <span>Facebook (Popy Crunch)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:popycrunch@gmail.com">
+                                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                    <path d="m3 7 9 6 9-6"/>
+                                </svg>
+                                <span>popycrunch@gmail.com</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
             <div class="footer-bottom">
-                <p>&copy; 2026 Popy Crunch. All Rights Reserved.</p>
+                <p>&copy; 2026 Popy Crunch. All rights reserved.</p>
+                <p class="footer-delivery-note">Delivery RM 5.00 or Free Self Pickup.</p>
             </div>
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>
-
-

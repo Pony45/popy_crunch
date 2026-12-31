@@ -1,59 +1,64 @@
 {% extends "base.html" %}
 
-{% block title %}About Us - Popy Crunch{% endblock %}
+{% block title %}About Us | Popy Crunch{% endblock %}
 
 {% block content %}
 <section class="about-page">
     <div class="container">
-        <h1>About Popy Crunch</h1>
-        
-        <div class="about-content">
-            <div class="about-hero">
-                <p class="about-intro">
-                    Popy Crunch is a local snack brand offering crispy and thin mini popia in two signature flavours: 
-                    Cheese and Salted Egg. We aim to provide an affordable and convenient snack that brings a satisfying 
-                    crunch to every bite.
+        <header class="page-header page-header-compact">
+            <div class="page-header-copy">
+                <h1>About Popy Crunch</h1>
+                <p class="page-subtitle">A local Malaysian snack brand crafting crispy, thin mini popia in Cheese and Salted Egg flavours.</p>
+            </div>
+            <a href="{{ url_for('shop') }}" class="btn btn-primary">Shop Flavours</a>
+        </header>
+
+        <div class="about-story-grid">
+            <div class="about-story-copy">
+                <h2>Our story and focus</h2>
+                <p>
+                    Popy Crunch was built around one clear goal: offering an affordable, convenient, and genuinely crunchy mini popia snack for students, families, and everyday snack lovers.
+                </p>
+                <p>
+                    Rather than spreading thin across dozens of flavours, we focus on perfecting two signature coatings, Cheese and Salted Egg, at RM 12.50 per jar with a straightforward 2-jar bundle deal.
                 </p>
             </div>
-            
-            <div class="about-grid">
-                <div class="about-card">
-                    <div class="about-icon">🎯</div>
-                    <h3>Our Mission</h3>
-                    <p>To provide affordable, delicious and convenient snacks for everyone.</p>
+
+            <dl class="about-principles">
+                <div class="principle-row">
+                    <dt>Mission</dt>
+                    <dd>Provide affordable, flavourful, and convenient mini popia snacks for everyone.</dd>
                 </div>
-                <div class="about-card">
-                    <div class="about-icon">👁️</div>
-                    <h3>Our Vision</h3>
-                    <p>To grow Popy Crunch into a recognizable local snack brand.</p>
+                <div class="principle-row">
+                    <dt>Vision</dt>
+                    <dd>Grow Popy Crunch into a recognizable local Malaysian snack brand.</dd>
                 </div>
-                <div class="about-card">
-                    <div class="about-icon">🧀</div>
-                    <h3>Our Product</h3>
-                    <p>Crispy mini popia available in Cheese and Salted Egg flavours.</p>
+                <div class="principle-row">
+                    <dt>Products</dt>
+                    <dd>Crispy mini popia jars in Cheese and Salted Egg flavours, with over RM700+ in sales achieved.</dd>
                 </div>
-            </div>
-            
-            <div class="about-milestone">
-                <h2>Our Members</h2>
-                <div class="milestone-timeline">
-                    <div class="timeline-item">
-                        <div class="timeline-year">1</div>
-                        <div class="timeline-content">
-                            <h4>Nur Ifarina Binti Abd Rahim</h4>
-                            <p>AM2505019451</p>
-                        </div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-year">2</div>
-                        <div class="timeline-content">
-                            <h4>Nur Syaqirah Binti Rosli</h4>
-                            <p>AM2512021413</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </dl>
         </div>
+
+        <section class="about-team">
+            <h2>Our Team</h2>
+            <div class="team-grid">
+                <article class="team-card">
+                    <span class="team-index" aria-hidden="true">01</span>
+                    <div>
+                        <h3>Nur Ifarina Binti Abd Rahim</h3>
+                        <p class="team-id">ID: AM2505019451</p>
+                    </div>
+                </article>
+                <article class="team-card">
+                    <span class="team-index" aria-hidden="true">02</span>
+                    <div>
+                        <h3>Nur Syaqirah Binti Rosli</h3>
+                        <p class="team-id">ID: AM2512021413</p>
+                    </div>
+                </article>
+            </div>
+        </section>
     </div>
 </section>
 {% endblock %}

@@ -1,81 +1,150 @@
 {% extends "base.html" %}
 
-{% block title %}Your Cart - Popy Crunch{% endblock %}
+{% block title %}Your Cart | Popy Crunch{% endblock %}
 
 {% block content %}
 <section class="cart-page">
     <div class="container">
-        <h1>Your Cart</h1>
-        
+        <header class="page-header page-header-compact">
+            <div class="page-header-copy">
+                <h1>Your Cart</h1>
+                {% if cart_items %}
+                <p class="page-subtitle">Review your flavours and adjust jar quantities before checkout.</p>
+                {% endif %}
+            </div>
+            {% if cart_items %}
+            <a href="{{ url_for('shop') }}" class="text-link">Add more flavours</a>
+            {% endif %}
+        </header>
+
+        <div id="cart-error-banner" class="alert-banner alert-error" role="alert" hidden></div>
+
         {% if cart_items %}
-        <div class="cart-container">
-            <div class="cart-items">
+        <div class="cart-container" id="cart-content">
+            <div class="cart-items" id="cart-items-list">
                 {% for item in cart_items %}
-                <div class="cart-item" data-product-id="{{ item.id }}">
+                <article class="cart-item" data-product-id="{{ item.id }}">
                     <div class="cart-item-image">
-                        <img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}">
+                        <img
+                            src="{{ url_for('static', filename='images/' + item.image) }}"
+                            alt="{{ item.name }}"
+                            width="600"
+                            height="600"
+                            loading="lazy"
+                        >
                     </div>
-                    <div class="cart-item-details">
-                        <h3>{{ item.name }}</h3>
-                        <p class="cart-item-flavour">{{ item.flavour }}</p>
-                        <p class="cart-item-price">RM {{ "%.2f"|format(item.price) }}</p>
-                    </div>
-                    <div class="cart-item-controls">
-                        <div class="cart-quantity">
-                            <button class="qty-btn cart-qty-minus" data-product-id="{{ item.id }}">-</button>
-                            <input type="number" class="qty-input cart-qty-input" id="cart-qty-{{ item.id }}" value="{{ item.quantity }}" min="1" max="99">
-                            <button class="qty-btn cart-qty-plus" data-product-id="{{ item.id }}">+</button>
+
+                    <div class="cart-item-body">
+                        <div class="cart-item-details">
+                            <p class="cart-item-flavour">{{ item.flavour }}</p>
+                            <h2>{{ item.name }}</h2>
+                            <p class="cart-item-price price-num">RM {{ "%.2f"|format(item.price) }} each</p>
                         </div>
-                        <p class="cart-item-total">RM {{ "%.2f"|format(item.total) }}</p>
-                        <button class="btn-remove" data-product-id="{{ item.id }}">
-                            <i class="fas fa-trash"></i> Remove
-                        </button>
+
+                        <div class="cart-item-controls">
+                            <div class="cart-quantity" role="group" aria-label="Quantity for {{ item.name }}">
+                                <button
+                                    type="button"
+                                    class="qty-btn cart-qty-minus"
+                                    data-product-id="{{ item.id }}"
+                                    aria-label="Decrease quantity of {{ item.name }}"
+                                >
+                                    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                </button>
+                                <input
+                                    type="number"
+                                    class="qty-input cart-qty-input"
+                                    id="cart-qty-{{ item.id }}"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="99"
+                                    inputmode="numeric"
+                                    aria-label="Quantity for {{ item.name }}"
+                                >
+                                <button
+                                    type="button"
+                                    class="qty-btn cart-qty-plus"
+                                    data-product-id="{{ item.id }}"
+                                    aria-label="Increase quantity of {{ item.name }}"
+                                >
+                                    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="cart-item-price-actions">
+                                <p class="cart-item-total price-num" id="cart-item-total-{{ item.id }}">RM {{ "%.2f"|format(item.total) }}</p>
+                                <button
+                                    type="button"
+                                    class="btn-remove"
+                                    data-product-id="{{ item.id }}"
+                                    aria-label="Remove {{ item.name }} from cart"
+                                >
+                                    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                        <path d="M10 11v6"/>
+                                        <path d="M14 11v6"/>
+                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                                    </svg>
+                                    <span>Remove</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </article>
                 {% endfor %}
             </div>
-            
-            <div class="cart-summary">
-                <h3>Order Summary</h3>
+
+            <aside class="cart-summary" aria-label="Order summary">
+                <h2>Order Summary</h2>
                 <div class="summary-row">
-                    <span>Subtotal</span>
-                    <span id="cart-subtotal">RM {{ "%.2f"|format(subtotal) }}</span>
+                    <span>Subtotal (<span id="cart-item-count">{{ total_quantity }}</span> jar{% if total_quantity != 1 %}s{% endif %})</span>
+                    <span id="cart-subtotal" class="price-num">RM {{ "%.2f"|format(subtotal) }}</span>
                 </div>
-                
-                <!-- Promo Section -->
-                {% set total_qty = cart_items|sum(attribute='quantity') %}
-                {% set promo_discount = (total_qty // 2) * 1 %}
-                {% if promo_discount > 0 %}
-                <div class="summary-row promo-discount">
-                    <span>🔥 Promo Buy 2 = RM24 (Save RM1)</span>
-                    <span>- RM {{ "%.2f"|format(promo_discount) }}</span>
+
+                <div class="summary-row promo-discount" id="cart-promo-row" {% if promo_discount <= 0 %}hidden{% endif %}>
+                    <span>Bundle Promo (Buy 2 = RM24)</span>
+                    <span id="cart-promo-amount" class="price-num">- RM {{ "%.2f"|format(promo_discount) }}</span>
                 </div>
-                {% endif %}
-                
+
                 <div class="summary-row">
                     <span>Delivery</span>
                     <span>Calculated at checkout</span>
                 </div>
-                
-                {% set final_total = subtotal - promo_discount %}
+
                 <div class="summary-total">
-                    <span>Total</span>
-                    <span id="cart-total">RM {{ "%.2f"|format(final_total) }}</span>
+                    <span>Estimated Total</span>
+                    <span id="cart-total" class="price-num">RM {{ "%.2f"|format(final_total) }}</span>
                 </div>
-                
-                {% if promo_discount > 0 %}
-                <p class="promo-savings">🎉 You saved RM {{ "%.2f"|format(promo_discount) }} with our promo!</p>
-                {% endif %}
-                
-                <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block">PROCEED TO CHECKOUT</a>
-            </div>
+
+                <p class="promo-savings" id="cart-promo-savings" {% if promo_discount <= 0 %}hidden{% endif %}>
+                    You save <strong id="cart-promo-savings-amount" class="price-num">RM {{ "%.2f"|format(promo_discount) }}</strong> with the 2-jar bundle promo.
+                </p>
+
+                <p class="promo-hint" id="cart-promo-hint" {% if promo_discount > 0 %}hidden{% endif %}>
+                    Add 1 more jar to unlock the 2-jar bundle discount (Save RM 1).
+                </p>
+
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block btn-large">Proceed to Checkout</a>
+            </aside>
         </div>
         {% else %}
         <div class="empty-cart">
-            <i class="fas fa-shopping-cart empty-cart-icon"></i>
-            <h2>Your cart is empty.</h2>
-            <p>Ready to start snacking?</p>
-            <a href="{{ url_for('shop') }}" class="btn btn-primary">CONTINUE SHOPPING</a>
+            <div class="empty-cart-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="20" r="1.5"/>
+                    <circle cx="18" cy="20" r="1.5"/>
+                    <path d="M2.5 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/>
+                </svg>
+            </div>
+            <h2>Your cart is currently empty.</h2>
+            <p>Add Cheese or Salted Egg mini popia jars to start your order. Mix any 2 jars to save RM 1.</p>
+            <a href="{{ url_for('shop') }}" class="btn btn-primary btn-large">Browse Flavours</a>
         </div>
         {% endif %}
     </div>
