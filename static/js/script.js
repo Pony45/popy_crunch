@@ -355,22 +355,6 @@ function updateCartPage(data) {
     if (subtotalEl) {
         subtotalEl.textContent = formatRM(data.subtotal);
     }
-    if (promoRowEl && promoAmountEl) {
-        if (promoDiscount > 0) {
-            promoRowEl.style.display = 'flex';
-            promoAmountEl.textContent = '- RM ' + promoDiscount.toFixed(2);
-        } else {
-            promoRowEl.style.display = 'none';
-        }
-    }
-    if (promoSavingsEl) {
-        if (promoDiscount > 0) {
-            promoSavingsEl.style.display = 'block';
-            promoSavingsEl.textContent = `🎉 You saved RM ${promoDiscount.toFixed(2)} with our promo!`;
-        } else {
-            promoSavingsEl.style.display = 'none';
-        }
-    }
     if (totalEl) {
         totalEl.textContent = formatRM(data.total);
     }
